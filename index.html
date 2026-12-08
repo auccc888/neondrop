@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AgentDrop — Краш, Кейсы и Апгрейд</title>
+  <title>AgentDrop — Ракета, Кейсы и Апгрейд</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -61,7 +61,7 @@
       50% { transform: scale(1.04); }
     }
 
-    .brand span {
+    .brand .brand-title {
       background: linear-gradient(90deg, #ffffff, #38bdf8, #c084fc, #facc15, #38bdf8);
       background-size: 260% 260%;
       animation: gradientFlow 4s ease infinite;
@@ -216,24 +216,28 @@
     .pill-stat {
       display: flex;
       align-items: center;
-      gap: 5px;
-      padding: 5px 9px;
+      gap: 4px;
+      padding: 5px 8px;
       border-radius: 10px;
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.1);
       font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .bonus-btn {
-      padding: 5px 9px;
+      padding: 5px 8px;
       border-radius: 10px;
       border: 1px solid rgba(250, 204, 21, 0.45);
       background: linear-gradient(135deg, rgba(250, 204, 21, 0.22), rgba(245, 158, 11, 0.14));
       color: #fde047;
       font-size: 11px;
       font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
       cursor: pointer;
     }
 
@@ -743,8 +747,8 @@
     <div class="topbar">
       <div class="brand" id="openAboutBrandBtn" style="cursor:pointer;">
         <div class="brand-badge"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg></div>
-        <span>AgentDrop</span>
-        <span style="font-size:10px;padding:2px 6px;border-radius:6px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.3);font-weight:800;">v1.5</span>
+        <span class="brand-title">AgentDrop</span>
+        <span id="versionBadge" style="font-size:10px;padding:2px 6px;border-radius:6px;background:rgba(56,189,248,0.18);color:#7dd3fc;border:1px solid rgba(56,189,248,0.38);font-weight:800;white-space:nowrap;flex-shrink:0;">v1.5</span>
       </div>
       <div class="wallet-row">
         <button class="bonus-btn" id="openAdminBtn" style="display:none;border-color:rgba(244,63,94,0.6);background:rgba(244,63,94,0.2);color:#fda4af;">🛡️</button>
@@ -1327,6 +1331,14 @@
       return Math.floor(n).toLocaleString('ru-RU');
     }
 
+    function fmtShort(n) {
+      const v = Math.floor(n);
+      if (v >= 1e9) return (v / 1e9).toFixed(2) + 'B';
+      if (v >= 1e6) return (v / 1e6).toFixed(2) + 'M';
+      if (v >= 1e5) return (v / 1e3).toFixed(1) + 'K';
+      return v.toLocaleString('ru-RU');
+    }
+
     let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1341,7 +1353,7 @@
     }
 
     function updateTopbar() {
-      document.getElementById('balancePill').textContent = `💰 ${fmt(balance)}`;
+      document.getElementById('balancePill').textContent = `💰 ${fmtShort(balance)}`;
       const bonusBtn = document.getElementById('bonusBtn');
       const rem = 3600000 - (Date.now() - lastBonusTs);
       if (rem <= 0 || balance < 50) {
@@ -1475,7 +1487,7 @@
       cctx.clearRect(0, 0, w, h);
 
       // Moving starfield
-      const drift = crashRunning ? ((performance.now() - crashStartTs) * 0.04 * Math.min(4, mult)) : 0;
+      const drift = crashRunning ? (Math.max(0, Date.now() - crashStartTs) * 0.04 * Math.min(4, mult)) : 0;
       crashStars.forEach(st => {
         const sx = (((st.x / 100) * w - drift * st.s) % w + w) % w;
         const sy = (((st.y / 100) * h + drift * st.s * 0.35) % h + h) % h;
@@ -1585,7 +1597,8 @@
       crashRunning = true;
       crashTarget = genCrashPoint();
       crashCurrent = 1.00;
-      crashStartTs = performance.now();
+      if (crashRaf) { cancelAnimationFrame(crashRaf); crashRaf = null; }
+      crashStartTs = Date.now();
       setupFakeBets();
 
       saveState();
@@ -1597,53 +1610,70 @@
       crashStatusEl.textContent = T().crashFlying;
       crashActionBtn.classList.add('cashout');
       crashActionBtn.disabled = false;
+      crashActionBtn.textContent = T().crashTakeBtn(fmt(crashBet));
 
       const autoX = parseFloat(autoCashInput.value) || 0;
+      let crashTimerId = null;
 
-      function tick(now) {
-        const sec = (now - crashStartTs) / 1000;
-        crashCurrent = Math.pow(Math.E, 0.16 * sec);
-        if (crashCurrent >= crashTarget) {
-          crashCurrent = crashTarget;
-          crashRunning = false;
-          crashMultEl.textContent = `${crashTarget.toFixed(2)}x`;
-          crashMultEl.style.color = '#ef4444';
-          crashStatusEl.textContent = T().crashCrashed;
-          drawCrashGraph(crashTarget, true);
-          crashHistory.unshift(crashTarget);
-          crashHistory = crashHistory.slice(0, 12);
-          saveState();
-          renderCrashHistory();
-          if (!cashedOut) {
-            playBeep(140, 0.25, 'sawtooth', 0.12);
-            haptic('heavy');
-          }
-          crashActionBtn.classList.remove('cashout');
-          crashActionBtn.disabled = false;
-          crashActionBtn.textContent = T().crashGoBtn;
-          return;
-        }
-
-        crashMultEl.textContent = `${crashCurrent.toFixed(2)}x`;
-        drawCrashGraph(crashCurrent, false);
-
-        fakeBets.forEach(b => {
-          if (!b.won && crashCurrent >= b.target) {
-            b.won = true;
-            renderFakeBets();
-          }
-        });
-
+      function finishCrashRound() {
+        crashRunning = false;
+        if (crashRaf) { cancelAnimationFrame(crashRaf); crashRaf = null; }
+        if (crashTimerId) { clearInterval(crashTimerId); crashTimerId = null; }
+        crashCurrent = crashTarget;
+        crashMultEl.textContent = `${crashTarget.toFixed(2)}x`;
+        crashMultEl.style.color = '#ef4444';
+        crashStatusEl.textContent = T().crashCrashed;
+        try { drawCrashGraph(crashTarget, true); } catch {}
+        crashHistory.unshift(crashTarget);
+        crashHistory = crashHistory.slice(0, 12);
+        saveState();
+        renderCrashHistory();
         if (!cashedOut) {
-          if (autoX >= 1.1 && crashCurrent >= autoX) {
-            cashoutNow();
-          } else {
-            crashActionBtn.textContent = T().crashTakeBtn(fmt(crashBet * crashCurrent));
-          }
+          playBeep(140, 0.25, 'sawtooth', 0.12);
+          haptic('heavy');
         }
-        crashRaf = requestAnimationFrame(tick);
+        crashActionBtn.classList.remove('cashout');
+        crashActionBtn.disabled = false;
+        crashActionBtn.textContent = T().crashGoBtn;
       }
-      crashRaf = requestAnimationFrame(tick);
+
+      function stepCrashFrame() {
+        if (!crashRunning) return;
+        try {
+          const sec = Math.max(0, (Date.now() - crashStartTs) / 1000);
+          crashCurrent = Math.pow(Math.E, 0.16 * sec);
+          if (crashCurrent >= crashTarget) {
+            finishCrashRound();
+            return;
+          }
+
+          crashMultEl.textContent = `${crashCurrent.toFixed(2)}x`;
+          try { drawCrashGraph(crashCurrent, false); } catch {}
+
+          fakeBets.forEach(b => {
+            if (!b.won && crashCurrent >= b.target) {
+              b.won = true;
+              renderFakeBets();
+            }
+          });
+
+          if (!cashedOut) {
+            if (autoX >= 1.1 && crashCurrent >= autoX) {
+              cashoutNow();
+            } else {
+              crashActionBtn.textContent = T().crashTakeBtn(fmt(crashBet * crashCurrent));
+            }
+          }
+        } catch {}
+      }
+
+      function rafLoop() {
+        if (!crashRunning) return;
+        stepCrashFrame();
+        if (crashRunning) crashRaf = requestAnimationFrame(rafLoop);
+      }
+      crashTimerId = setInterval(stepCrashFrame, 45);
+      crashRaf = requestAnimationFrame(rafLoop);
     });
 
     // ================= CASES GAME =================
@@ -2214,6 +2244,15 @@
 
     document.getElementById('closeAdminModal').addEventListener('click', () => {
       adminModal.classList.remove('open');
+    });
+    adminModal.addEventListener('click', (e) => {
+      if (e.target === adminModal) adminModal.classList.remove('open');
+    });
+    document.getElementById('caseModal').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('caseModal') && !isCaseSpinning) {
+        document.getElementById('caseModal').classList.remove('open');
+        renderCases();
+      }
     });
 
     // ================= ABOUT TAB & SETTINGS =================
