@@ -929,6 +929,13 @@
     if (tg) {
       tg.ready();
       tg.expand();
+      try {
+        const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+        if (typeof tg.requestWriteAccess === 'function' && u && !u.allows_write_to_pm && localStorage.getItem('nd_asked_write') !== '1') {
+          localStorage.setItem('nd_asked_write', '1');
+          tg.requestWriteAccess();
+        }
+      } catch {}
     }
 
     const APP_VERSION = '1.5';
