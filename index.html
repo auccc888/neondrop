@@ -120,6 +120,7 @@
     .crash-mult { animation: multPulse 2.4s ease-in-out infinite; }
 
     .fx-spark {
+      will-change: transform, opacity;
       position: fixed;
       width: 7px;
       height: 7px;
@@ -136,24 +137,23 @@
     body::before, body::after {
       content: '';
       position: fixed;
-      width: 320px;
-      height: 320px;
+      width: 380px;
+      height: 380px;
       border-radius: 50%;
-      filter: blur(85px);
-      opacity: 0.24;
       pointer-events: none;
       z-index: 0;
+      will-change: transform;
       animation: ambientFloat 10s ease-in-out infinite alternate;
     }
     body::before {
-      top: -90px;
-      left: -80px;
-      background: #0ea5e9;
+      top: -120px;
+      left: -100px;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.24) 0%, transparent 70%);
     }
     body::after {
-      bottom: -80px;
-      right: -80px;
-      background: #8b5cf6;
+      bottom: -110px;
+      right: -100px;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.24) 0%, transparent 70%);
       animation-delay: -5s;
     }
     @keyframes ambientFloat {
@@ -270,8 +270,7 @@
     .app { z-index: 1; }
     .card {
       background: linear-gradient(180deg, rgba(20, 30, 56, 0.88) 0%, rgba(11, 17, 32, 0.92) 100%);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+
       border: 1px solid rgba(56, 189, 248, 0.22);
       border-top-color: rgba(125, 211, 252, 0.34);
       border-radius: 16px;
@@ -687,8 +686,7 @@
     .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.8);
-      backdrop-filter: blur(6px);
+      background: rgba(2, 6, 23, 0.88);
       display: none;
       align-items: center;
       justify-content: center;
@@ -740,6 +738,61 @@
       white-space: nowrap;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    /* Rare Drop Animations */
+    .fx-screen-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 94;
+      animation: screenFlashFade 0.65s ease-out forwards;
+    }
+    @keyframes screenFlashFade {
+      0% { opacity: 0.55; }
+      100% { opacity: 0; }
+    }
+
+    .fx-shockwave {
+      will-change: transform, opacity;
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 3px solid #facc15;
+      transform: translate(-50%, -50%) scale(0.4);
+      pointer-events: none;
+      z-index: 94;
+      animation: shockwaveExpand 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes shockwaveExpand {
+      0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.4); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(14); }
+    }
+
+    .drop-reveal {
+      animation: dropRevealPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes dropRevealPop {
+      0% { opacity: 0; transform: scale(0.35) rotate(-10deg); }
+      65% { opacity: 1; transform: scale(1.16) rotate(3deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    .drop-shake {
+      animation: dropShakeAnim 0.45s ease;
+    }
+    @keyframes dropShakeAnim {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px) rotate(-1deg); }
+      40% { transform: translateX(6px) rotate(1deg); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .glow-epic { filter: drop-shadow(0 0 18px rgba(168, 85, 247, 0.85)); }
+    .glow-legendary { filter: drop-shadow(0 0 24px rgba(250, 204, 21, 0.95)); }
+    .glow-mythic { filter: drop-shadow(0 0 30px rgba(239, 68, 68, 1)) drop-shadow(0 0 16px rgba(192, 132, 252, 0.9)); }
   </style>
 </head>
 <body>
@@ -926,6 +979,7 @@
     </div>
   </div>
 
+  <canvas id="fxCanvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:120;"></canvas>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1463,27 +1517,167 @@
       s: 0.4 + (i % 4) * 0.35
     }));
 
+    const fxCanvas = document.getElementById('fxCanvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let fxParticles = [];
+    let fxRings = [];
+    let fxFlash = null;
+    let fxLoopRunning = false;
+
+    function runFxLoop() {
+      if (!fxParticles.length && !fxRings.length && !fxFlash) {
+        fxLoopRunning = false;
+        fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+        return;
+      }
+      fxLoopRunning = true;
+      const w = fxCanvas.width = window.innerWidth;
+      const h = fxCanvas.height = window.innerHeight;
+      fxCtx.clearRect(0, 0, w, h);
+
+      if (fxFlash) {
+        fxFlash.alpha -= 0.032;
+        if (fxFlash.alpha <= 0) {
+          fxFlash = null;
+        } else {
+          const g = fxCtx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, Math.max(w, h) * 0.65);
+          g.addColorStop(0, fxFlash.color.replace('ALPHA', fxFlash.alpha.toFixed(2)));
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          fxCtx.fillStyle = g;
+          fxCtx.fillRect(0, 0, w, h);
+        }
+      }
+
+      for (let i = fxRings.length - 1; i >= 0; i--) {
+        const r = fxRings[i];
+        r.rad += r.speed;
+        r.alpha -= 0.024;
+        if (r.alpha <= 0) {
+          fxRings.splice(i, 1);
+          continue;
+        }
+        fxCtx.save();
+        fxCtx.globalAlpha = r.alpha;
+        fxCtx.strokeStyle = r.color;
+        fxCtx.lineWidth = r.width;
+        fxCtx.beginPath();
+        fxCtx.arc(r.x, r.y, r.rad, 0, Math.PI * 2);
+        fxCtx.stroke();
+        fxCtx.restore();
+      }
+
+      for (let i = fxParticles.length - 1; i >= 0; i--) {
+        const pt = fxParticles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.vx *= 0.96;
+        pt.vy = pt.vy * 0.96 + pt.grav;
+        pt.alpha -= pt.decay;
+        if (pt.alpha <= 0) {
+          fxParticles.splice(i, 1);
+          continue;
+        }
+        fxCtx.save();
+        fxCtx.globalAlpha = pt.alpha;
+        fxCtx.fillStyle = pt.color;
+        fxCtx.beginPath();
+        if (pt.star) {
+          fxCtx.arc(pt.x, pt.y, pt.size * 1.2, 0, Math.PI * 2);
+        } else {
+          fxCtx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        }
+        fxCtx.fill();
+        fxCtx.restore();
+      }
+
+      requestAnimationFrame(runFxLoop);
+    }
+
+    function ensureFxLoop() {
+      if (!fxLoopRunning) requestAnimationFrame(runFxLoop);
+    }
+
     function spawnWinSparks(x, y) {
       if (!animEnabled) return;
       const colors = ['#38bdf8', '#4ade80', '#facc15', '#c084fc', '#fb7185'];
-      for (let i = 0; i < 18; i++) {
-        const el = document.createElement('div');
-        el.className = 'fx-spark';
-        const ang = (Math.PI * 2 * i) / 18 + Math.random() * 0.3;
-        const dist = 45 + Math.random() * 85;
-        el.style.left = `${x}px`;
-        el.style.top = `${y}px`;
-        el.style.background = colors[i % colors.length];
-        el.style.setProperty('--dx', `${Math.cos(ang) * dist}px`);
-        el.style.setProperty('--dy', `${Math.sin(ang) * dist}px`);
-        document.body.appendChild(el);
-        setTimeout(() => el.remove(), 760);
+      for (let i = 0; i < 36; i++) {
+        const ang = (Math.PI * 2 * i) / 36 + Math.random() * 0.2;
+        const spd = 3.5 + Math.random() * 7;
+        fxParticles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 1.5,
+          grav: 0.14,
+          size: 2.8 + Math.random() * 3.2,
+          alpha: 1,
+          decay: 0.02 + Math.random() * 0.012,
+          color: colors[i % colors.length],
+          star: i % 3 === 0
+        });
       }
+      fxRings.push({ x, y, rad: 12, speed: 7, alpha: 0.85, width: 3.5, color: '#38bdf8' });
+      ensureFxLoop();
+    }
+
+    function triggerRarityDropFX(rarity) {
+      if (!animEnabled) return;
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight * 0.46;
+      const cfg = {
+        common:    { sparks: 18, colors: ['#94a3b8', '#cbd5e1', '#fff'], flash: null, wave: null, chord: [620] },
+        rare:      { sparks: 35, colors: ['#38bdf8', '#7dd3fc', '#fff'], flash: 'rgba(56,189,248,ALPHA)', wave: '#38bdf8', chord: [660, 820] },
+        epic:      { sparks: 55, colors: ['#a855f7', '#e879f9', '#fff', '#38bdf8'], flash: 'rgba(168,85,247,ALPHA)', wave: '#c084fc', chord: [580, 740, 920] },
+        legendary: { sparks: 80, colors: ['#facc15', '#fbbf24', '#fff', '#f97316'], flash: 'rgba(250,204,21,ALPHA)', wave: '#facc15', chord: [523, 659, 784, 1046] },
+        mythic:    { sparks: 120, colors: ['#ef4444', '#facc15', '#c084fc', '#38bdf8', '#fff'], flash: 'rgba(239,68,68,ALPHA)', wave: '#ef4444', chord: [440, 554, 659, 880, 1108] }
+      }[rarity] || { sparks: 24, colors: ['#38bdf8'], flash: null, wave: null, chord: [660] };
+
+      if (cfg.flash) {
+        fxFlash = { color: cfg.flash, alpha: rarity === 'mythic' ? 0.55 : 0.38 };
+      }
+      if (cfg.wave) {
+        fxRings.push({ x: cx, y: cy, rad: 14, speed: 8.5, alpha: 0.95, width: 4.5, color: cfg.wave });
+        if (rarity === 'mythic' || rarity === 'legendary') {
+          fxRings.push({ x: cx, y: cy, rad: 4, speed: 6, alpha: 0.9, width: 3.5, color: '#facc15' });
+        }
+        if (rarity === 'mythic') {
+          setTimeout(() => {
+            fxRings.push({ x: cx, y: cy, rad: 10, speed: 9.5, alpha: 0.95, width: 4, color: '#c084fc' });
+            ensureFxLoop();
+          }, 160);
+        }
+      }
+
+      for (let i = 0; i < cfg.sparks; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 2.5 + Math.random() * (rarity === 'mythic' ? 11 : 8);
+        fxParticles.push({
+          x: cx, y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 2,
+          grav: 0.14,
+          size: 2.5 + Math.random() * (rarity === 'mythic' ? 4.5 : 3.2),
+          alpha: 1,
+          decay: 0.014 + Math.random() * 0.012,
+          color: cfg.colors[i % cfg.colors.length],
+          star: i % 2 === 0
+        });
+      }
+
+      cfg.chord.forEach((f, idx) => {
+        setTimeout(() => playBeep(f, 0.14, 'triangle', 0.08), idx * 55);
+      });
+      ensureFxLoop();
     }
 
     function drawCrashGraph(mult, crashed = false) {
-      const w = crashCanvas.width = crashCanvas.clientWidth * 2;
-      const h = crashCanvas.height = crashCanvas.clientHeight * 2;
+      const targetW = Math.max(200, crashCanvas.clientWidth * 2);
+      const targetH = Math.max(150, crashCanvas.clientHeight * 2);
+      if (crashCanvas.width !== targetW || crashCanvas.height !== targetH) {
+        crashCanvas.width = targetW;
+        crashCanvas.height = targetH;
+      }
+      const w = crashCanvas.width;
+      const h = crashCanvas.height;
       cctx.clearRect(0, 0, w, h);
 
       // Moving starfield
@@ -1749,7 +1943,7 @@
     function buildRouletteStrip(winItem) {
       const track = document.getElementById('rouletteTrack');
       track.style.transition = 'none';
-      track.style.transform = 'translateX(0px)';
+      track.style.transform = 'translate3d(0px, 0, 0)';
       const strip = [];
       for (let i = 0; i < 40; i++) {
         const it = (i === 32 && winItem) ? winItem : pickWeightedDrop(activeCase.drops);
@@ -1799,16 +1993,16 @@
       const targetOffset = (32 * itemWidth) + (itemWidth / 2) - (wrapWidth / 2) + ((Math.random() - 0.5) * 40);
 
       requestAnimationFrame(() => {
-        track.style.transition = 'transform 3.6s cubic-bezier(0.12, 0.85, 0.18, 1)';
-        track.style.transform = `translateX(-${targetOffset}px)`;
+        track.style.transition = 'transform 5s cubic-bezier(0.08, 0.88, 0.12, 1)';
+        track.style.transform = `translate3d(-${targetOffset}px, 0, 0)`;
       });
 
       let ticks = 0;
       const tickInt = setInterval(() => {
         ticks++;
         playBeep(350 + (ticks % 4) * 35, 0.025, 'square', 0.04);
-        if (ticks >= 24) clearInterval(tickInt);
-      }, 130);
+        if (ticks >= 32) clearInterval(tickInt);
+      }, 145);
 
       setTimeout(() => {
         clearInterval(tickInt);
@@ -1821,10 +2015,17 @@
 
         const resBox = document.getElementById('caseResultBox');
         resBox.style.display = 'block';
-        spawnWinSparks(window.innerWidth / 2, window.innerHeight / 2);
+        triggerRarityDropFX(winItem.rarity);
+        const modalCard = document.querySelector('#caseModal .modal-card');
+        if (modalCard && (winItem.rarity === 'legendary' || winItem.rarity === 'mythic' || winItem.rarity === 'epic')) {
+          modalCard.classList.remove('drop-shake');
+          void modalCard.offsetWidth;
+          modalCard.classList.add('drop-shake');
+        }
+        const glowCls = ['epic', 'legendary', 'mythic'].includes(winItem.rarity) ? `glow-${winItem.rarity}` : '';
         resBox.innerHTML = `
-          <div style="font-size:34px;">${winItem.emoji}</div>
-          <div style="font-weight:900;font-size:14px;">${T().dropped(itemName(winItem))}</div>
+          <div class="drop-reveal ${glowCls}" style="font-size:44px;line-height:1.15;">${winItem.emoji}</div>
+          <div class="drop-reveal" style="font-weight:900;font-size:15px;">${T().dropped(itemName(winItem))}</div>
           <div style="font-size:12px;color:#fde047;margin-bottom:8px;">${T().priceLbl(fmt(winItem.value))}</div>
           <button class="mini-btn" id="quickSellDropBtn">${T().sellDrop(fmt(winItem.value))}</button>
         `;
@@ -1847,7 +2048,7 @@
           spinBtn.disabled = balance < activeCase.price;
           spinBtn.textContent = T().openMore(fmt(activeCase.price));
         }
-      }, 3700);
+      }, 5100);
     });
 
     // ================= UPGRADE GAME =================
@@ -1995,7 +2196,7 @@
             selectedUpgUid = uid;
             playBeep(840, 0.16, 'triangle', 0.12);
             haptic('heavy');
-            spawnWinSparks(window.innerWidth / 2, 230);
+            triggerRarityDropFX(tgt.rarity);
             showToast(T().upgWin(itemName(tgt), fmt(tgt.value)));
           } else {
             selectedUpgUid = null;
