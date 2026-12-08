@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NeonDrop — Краш, Кейсы и Апгрейд</title>
+  <title>AgentDrop — Краш, Кейсы и Апгрейд</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -481,26 +481,26 @@
     /* Bottom nav */
     .nav {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 5px;
-      padding: 8px 10px 10px;
-      background: rgba(7, 11, 20, 0.95);
+      padding: 7px 10px 9px;
+      background: rgba(7, 11, 20, 0.96);
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       flex-shrink: 0;
     }
 
     .nav-btn {
-      padding: 8px 4px;
-      border-radius: 11px;
+      padding: 7px 4px;
+      border-radius: 10px;
       border: 1px solid transparent;
       background: rgba(255, 255, 255, 0.04);
       color: var(--muted);
       font-size: 11px;
       font-weight: 800;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 2px;
+      justify-content: center;
+      gap: 5px;
       cursor: pointer;
     }
 
@@ -566,9 +566,10 @@
 <body>
   <div class="app">
     <div class="topbar">
-      <div class="brand">
+      <div class="brand" id="openAboutBrandBtn" style="cursor:pointer;">
         <div class="brand-badge">🚀</div>
-        <span>NeonDrop</span>
+        <span>AgentDrop</span>
+        <span style="font-size:10px;padding:2px 6px;border-radius:6px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.3);font-weight:800;">v1.3</span>
       </div>
       <div class="wallet-row">
         <button class="bonus-btn" id="openAdminBtn" style="display:none;border-color:rgba(244,63,94,0.6);background:rgba(244,63,94,0.2);color:#fda4af;">🛡️</button>
@@ -592,11 +593,11 @@
 
           <div class="bet-row">
             <div class="input-box">
-              <span class="input-lbl">Ставка (💰)</span>
+              <span class="input-lbl" id="lblBet">Ставка (💰)</span>
               <input type="number" class="num-input" id="crashBetInput" value="500" min="10" />
             </div>
             <div class="input-box">
-              <span class="input-lbl">Авто-вывод (x)</span>
+              <span class="input-lbl" id="lblAutoCash">Авто-вывод (x)</span>
               <input type="number" class="num-input" id="autoCashInput" value="2.00" step="0.1" min="1.1" />
             </div>
           </div>
@@ -614,7 +615,7 @@
         </div>
 
         <div class="card" style="padding:9px 11px;">
-          <div style="font-size:12px;font-weight:800;margin-bottom:6px;color:#cbd5e1;">🟢 Игроки в раунде</div>
+          <div style="font-size:12px;font-weight:800;margin-bottom:6px;color:#cbd5e1;" id="lblLivePlayers">🟢 Игроки в раунде</div>
           <div id="liveBetsList" style="font-size:11.5px;color:#94a3b8;display:flex;flex-direction:column;gap:4px;"></div>
         </div>
       </div>
@@ -627,7 +628,7 @@
       <!-- UPGRADE TAB -->
       <div class="tab-pane" id="tab-upgrade">
         <div class="card">
-          <div style="font-size:13px;font-weight:800;margin-bottom:8px;">⚡ Апгрейд предмета</div>
+          <div style="font-size:13px;font-weight:800;margin-bottom:8px;" id="lblUpgTitle">⚡ Апгрейд предмета</div>
           <div class="upg-arena">
             <div class="upg-slot" id="upgSourceSlot">
               <div style="font-size:11px;color:#94a3b8;">Выбери свой предмет ниже</div>
@@ -653,7 +654,7 @@
         </div>
 
         <div class="card">
-          <div style="font-size:12px;font-weight:800;margin-bottom:7px;">🎒 Твой инвентарь для апгрейда</div>
+          <div style="font-size:12px;font-weight:800;margin-bottom:7px;" id="lblUpgInv">🎒 Твой инвентарь для апгрейда</div>
           <div class="inv-grid" id="upgInvGrid"></div>
         </div>
       </div>
@@ -662,24 +663,57 @@
       <div class="tab-pane" id="tab-inv">
         <div class="card">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-            <div style="font-size:13px;font-weight:800;">🎒 Инвентарь (<span id="invCount">0</span>)</div>
+            <div style="font-size:13px;font-weight:800;"><span id="lblInvTitle">🎒 Инвентарь</span> (<span id="invCount">0</span>)</div>
             <button class="mini-btn" id="sellAllBtn">Продать всё</button>
           </div>
           <div class="inv-grid" id="mainInvGrid"></div>
         </div>
 
         <div class="card">
-          <div style="font-size:13px;font-weight:800;margin-bottom:8px;">🏆 Топ игроков (баланс + инвентарь)</div>
+          <div style="font-size:13px;font-weight:800;margin-bottom:8px;" id="lblTopTitle">🏆 Топ игроков (баланс + инвентарь)</div>
           <div id="leaderboardList"></div>
         </div>
+
+      </div>
+
+      <!-- SETTINGS TAB -->
+      <div class="tab-pane" id="tab-settings">
+        <div class="card">
+          <div style="font-size:13px;font-weight:800;margin-bottom:8px;" id="lblLangTitle">🌐 Язык / Мова / Language</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+            <button class="q-btn lang-btn" data-lang="ru" style="padding:8px;">🇷🇺 Русский</button>
+            <button class="q-btn lang-btn" data-lang="ua" style="padding:8px;">🇺🇦 Українська</button>
+            <button class="q-btn lang-btn" data-lang="en" style="padding:8px;">🇬🇧 English</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:13px;font-weight:800;margin-bottom:8px;" id="lblAudioTitle">🔊 Звук и отклик</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <button class="q-btn" id="toggleSoundBtn" style="padding:9px;">🔊 Звук: ВКЛ</button>
+            <button class="q-btn" id="toggleVibroBtn" style="padding:9px;">📳 Вибрация: ВКЛ</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:13px;font-weight:800;margin-bottom:6px;" id="lblDangerTitle">⚠️ Данные</div>
+          <button class="q-btn" id="resetProgressBtn" style="width:100%;padding:9px;color:#fca5a5;border-color:rgba(239,68,68,0.35);">🗑️ Сбросить локальный прогресс</button>
+        </div>
+      </div>
+
+      <!-- ABOUT TAB -->
+      <div class="tab-pane" id="tab-about">
+        <div id="aboutTabBody" style="display:flex;flex-direction:column;gap:8px;font-size:12px;line-height:1.45;"></div>
       </div>
     </div>
 
     <div class="nav">
-      <button class="nav-btn active" data-tab="crash"><span>🚀</span><span>Краш</span></button>
-      <button class="nav-btn" data-tab="cases"><span>📦</span><span>Кейсы</span></button>
-      <button class="nav-btn" data-tab="upgrade"><span>⚡</span><span>Апгрейд</span></button>
-      <button class="nav-btn" data-tab="inv"><span>🎒</span><span>Профиль</span></button>
+      <button class="nav-btn active" data-tab="crash"><span>🚀</span><span id="navCrash">Краш</span></button>
+      <button class="nav-btn" data-tab="cases"><span>📦</span><span id="navCases">Кейсы</span></button>
+      <button class="nav-btn" data-tab="upgrade"><span>⚡</span><span id="navUpgrade">Апгрейд</span></button>
+      <button class="nav-btn" data-tab="inv"><span>🎒</span><span id="navInv">Профиль</span></button>
+      <button class="nav-btn" data-tab="settings"><span>⚙️</span><span id="navSettings">Настройки</span></button>
+      <button class="nav-btn" data-tab="about"><span>ℹ️</span><span id="navAbout">Об игре</span></button>
     </div>
   </div>
 
@@ -696,7 +730,7 @@
       </div>
       <div id="caseResultBox" style="display:none;text-align:center;margin-bottom:10px;"></div>
       <button class="primary-btn" id="spinCaseBtn" style="margin-bottom:10px;">Открыть кейс</button>
-      <div style="font-size:11.5px;font-weight:800;color:#94a3b8;margin-bottom:6px;">Содержимое кейса:</div>
+      <div style="font-size:11.5px;font-weight:800;color:#94a3b8;margin-bottom:6px;" id="lblCaseContents">Содержимое кейса:</div>
       <div class="inv-grid" id="caseContentsGrid"></div>
     </div>
   </div>
@@ -719,6 +753,226 @@
     if (tg) {
       tg.ready();
       tg.expand();
+    }
+
+    const APP_VERSION = '1.3';
+    const CHANGELOG = [
+      {
+        ver: {
+          ru: 'v1.3 — Режим «Ракета»',
+          ua: 'v1.3 — Режим «Ракета»',
+          en: 'v1.3 — Rocket Mode Update'
+        },
+        items: {
+          ru: ['🚀 Переименован режим «Краш» в «Ракета», а поле ставки заменено на «Монеты» во всех языках.'],
+          ua: ['🚀 Перейменовано режим «Краш» на «Ракета», а поле ставки замінено на «Монети» в усіх мовах.'],
+          en: ['🚀 Renamed Crash mode to Rocket and updated bet labels to Coins across all languages.']
+        }
+      },
+      {
+        ver: {
+          ru: 'v1.2 — Вкладки Настройки и Об игре',
+          ua: 'v1.2 — Вкладки Налаштування та Про гру',
+          en: 'v1.2 — Settings & About Tabs'
+        },
+        items: {
+          ru: ['⚙️ Вынесены отдельные вкладки «Настройки» (язык, звук, вибрация, сброс) и «Об игре» (история версий, правила и проекты AgentGame).'],
+          ua: ['⚙️ Винесено окремі вкладки «Налаштування» (мова, звук, вібрація, скидання) та «Про гру» (історія версій, правила та проєкти AgentGame).'],
+          en: ['⚙️ Added dedicated Settings (language, sound, vibration, reset) and About (changelog, how to play, AgentGame links) tabs.']
+        }
+      },
+      {
+        ver: {
+          ru: 'v1.1 — Мультиязычность (RU/UA/EN)',
+          ua: 'v1.1 — Мультимовність (RU/UA/EN)',
+          en: 'v1.1 — Multi-language (RU/UA/EN)'
+        },
+        items: {
+          ru: ['🌐 Добавлен выбор языка (Русский / Українська / English) с автоопределением из Telegram.'],
+          ua: ['🌐 Додано вибір мови (Русский / Українська / English) з автовизначенням із Telegram.'],
+          en: ['🌐 Added language selector (Русский / Українська / English) with automatic Telegram detection.']
+        }
+      },
+      {
+        ver: {
+          ru: 'v1.0 — Запуск AgentDrop',
+          ua: 'v1.0 — Запуск AgentDrop',
+          en: 'v1.0 — AgentDrop Launch'
+        },
+        items: {
+          ru: [
+            '🚀 Краш: график полёта ракеты в реальном времени, история последних x, быстрые ставки и авто-вывод.',
+            '📦 Кейсы: 4 кейса (включая бесплатный бонусный раз в час), плавная рулетка и просмотр шансов.',
+            '⚡ Апгрейд: улучшение предметов до 10x с живым колесом шансов.',
+            '🎁 Бонусы и Профиль: ежечасный бонус +1 500 💰, спасение +1 000 💰, инвентарь и Топ игроков.'
+          ],
+          ua: [
+            '🚀 Краш: графік польоту ракети в реальному часі, історія останніх x, швидкі ставки та авто-вивід.',
+            '📦 Кейси: 4 кейси (включно з безкоштовним бонусним щогодини), плавна рулетка та перегляд шансів.',
+            '⚡ Апгрейд: покращення предметів до 10x із живим колесом шансів.',
+            '🎁 Бонуси та Профіль: щогодинний бонус +1 500 💰, порятунок +1 000 💰, інвентар і Топ гравців.'
+          ],
+          en: [
+            '🚀 Crash: real-time rocket multiplier graph, crash history, quick bets, and auto cashout.',
+            '📦 Cases: 4 cases (including a free hourly bonus case), smooth roulette, and drop odds.',
+            '⚡ Upgrade: upgrade items up to 10x with a live probability wheel.',
+            '🎁 Bonuses & Profile: hourly +1,500 💰 bonus, +1,000 💰 rescue, inventory, and leaderboard.'
+          ]
+        }
+      }
+    ];
+    const I18N = {
+      ru: {
+        betLbl: 'Монеты (💰)', autoLbl: 'Авто-вывод (x)', livePlayers: '🟢 Игроки в раунде',
+        crashReady: 'Выбери монеты и запускай ракету', crashFlying: 'Ракета набирает высоту...',
+        crashCrashed: '💥 ВЗРЫВ! Ракета улетела', crashGoBtn: '🚀 Запустить ракету',
+        crashTakeBtn: (v) => `💰 Забрать ${v}`, crashTookBtn: (x) => `✅ Забрано ${x}x`,
+        inFlight: 'В полёте...', minBet: 'Минимум — 10 💰', noCoins: 'Недостаточно монет!',
+        cashedToast: (v, x) => `💰 Забрал +${v} (${x}x)!`,
+        rescueBtn: '🎁 Спасение +1K', bonusBtn: '🎁 +1 500 💰',
+        rescueToast: '🎁 Спасательный бонус: +1 000 💰!', bonusToast: '🎁 Ежечасный бонус: +1 500 💰!',
+        upgTitle: '⚡ Апгрейд предмета', upgInv: '🎒 Твой инвентарь для апгрейда',
+        upgBtn: '⚡ Апгрейдить', upgPick: 'Выбери предмет ниже', upgTarget: 'Цель',
+        upgEmpty: '${T().upgEmpty}',
+        upgWin: (n, v) => `⚡ УСПЕХ! Получен ${n} (${v} 💰)`, upgLose: '💥 Не повезло! Предмет сгорел',
+        invTitle: '🎒 Инвентарь', sellAll: 'Продать всё', invEmpty: '${T().invEmpty}',
+        sellOne: (v) => `Продать +${v}`, soldOne: (v) => `💰 Продано за +${v}`, soldAll: (v) => `💰 Продано всё за +${v}`,
+        topTitle: '🏆 Топ игроков (баланс + инвентарь)', youTag: ' (Вы)',
+        aboutTitle: 'ℹ️ Об игре AgentDrop', aboutSub: (v) => `Версия v${v} • Что нового и ссылки`, openBtn: 'Открыть',
+        caseContents: 'Содержимое кейса:', freeTxt: '🎁 Бесплатно', freeOpenBtn: '🎁 Открыть бесплатно',
+        openFor: (p) => `Открыть за ${p} 💰`, openMore: (p) => `Открыть ещё (${p} 💰)`,
+        inMin: (m) => `⏳ Через ${m}м`, dropped: (n) => `Выпало: ${n}`, priceLbl: (v) => `Цена: ${v} 💰`,
+        sellDrop: (v) => `Продать за +${v} 💰`, soldDrop: (v) => `✅ Продано за +${v} 💰`,
+        nav: ['Ракета', 'Кейсы', 'Апгрейд', 'Профиль', 'Настройки', 'Об игре'],
+        audioTitle: '🔊 Звук и отклик', soundOn: '🔊 Звук: ВКЛ', soundOff: '🔇 Звук: ВЫКЛ', vibroOn: '📳 Вибро: ВКЛ', vibroOff: '📴 Вибро: ВЫКЛ',
+        dangerTitle: '⚠️ Данные', resetBtn: '🗑️ Сбросить локальный прогресс', resetConfirm: 'Сбросить весь локальный баланс и инвентарь?', resetDone: 'Прогресс сброшен', howTitle: '📖 Как играть', howList: ['🚀 Ракета: запусти полёт и нажми «Забрать», пока ракета не взорвалась.', '📦 Кейсы: открывай кейсы с рулеткой или забирай бесплатный раз в час.', '⚡ Апгрейд: выбирай предмет и множитель (до 10x) — зелёная зона приносит победу.'],
+        aboutModalHead: (v) => `ℹ️ Об игре AgentDrop (v${v})`, projectsHead: '🎮 Проекты AgentGame',
+        chBtn: '📢 Канал AgentGame', tapBtn: '🕵️ Игра AgentTap',
+        cases: { free: 'Бонусный', starter: 'Стартовый', cyber: 'Кибер-кейс', dragon: 'Драконий' },
+        items: {
+          chip: 'Чип новичка', key: 'Ключ доступа', visor: 'Кибер-визор', blade: 'Неон-клинок',
+          drone: 'Мини-дрон', reactor: 'Ядро плазмы', dragon: 'Кибер-Дракон', crown: 'Корона Неона', singularity: 'Сингулярность'
+        }
+      },
+      ua: {
+        betLbl: 'Монети (💰)', autoLbl: 'Авто-вивід (x)', livePlayers: '🟢 Гравці в раунді',
+        crashReady: 'Обери монети та запускай ракету', crashFlying: 'Ракета набирає висоту...',
+        crashCrashed: '💥 ВИБУХ! Ракета полетіла', crashGoBtn: '🚀 Запустити ракету',
+        crashTakeBtn: (v) => `💰 Забрати ${v}`, crashTookBtn: (x) => `✅ Забрано ${x}x`,
+        inFlight: 'У польоті...', minBet: 'Мінімум — 10 💰', noCoins: 'Недостатньо монет!',
+        cashedToast: (v, x) => `💰 Забрав +${v} (${x}x)!`,
+        rescueBtn: '🎁 Порятунок +1K', bonusBtn: '🎁 +1 500 💰',
+        rescueToast: '🎁 Рятувальний бонус: +1 000 💰!', bonusToast: '🎁 Щогодинний бонус: +1 500 💰!',
+        upgTitle: '⚡ Апгрейд предмета', upgInv: '🎒 Твій інвентар для апгрейду',
+        upgBtn: '⚡ Апгрейдити', upgPick: 'Обери предмет нижче', upgTarget: 'Ціль',
+        upgEmpty: 'Відкрий кейси, щоб отримати предмети для апгрейду',
+        upgWin: (n, v) => `⚡ УСПІХ! Отримано ${n} (${v} 💰)`, upgLose: '💥 Не пощастило! Предмет згорів',
+        invTitle: '🎒 Інвентар', sellAll: 'Продати все', invEmpty: 'Інвентар порожній — відкрий безкоштовний кейс!',
+        sellOne: (v) => `Продати +${v}`, soldOne: (v) => `💰 Продано за +${v}`, soldAll: (v) => `💰 Продано все за +${v}`,
+        topTitle: '🏆 Топ гравців (баланс + інвентар)', youTag: ' (Ви)',
+        aboutTitle: 'ℹ️ Про гру AgentDrop', aboutSub: (v) => `Версія v${v} • Що нового та посилання`, openBtn: 'Відкрити',
+        caseContents: 'Вміст кейса:', freeTxt: '🎁 Безкоштовно', freeOpenBtn: '🎁 Відкрити безкоштовно',
+        openFor: (p) => `Відкрити за ${p} 💰`, openMore: (p) => `Відкрити ще (${p} 💰)`,
+        inMin: (m) => `⏳ Через ${m}хв`, dropped: (n) => `Випало: ${n}`, priceLbl: (v) => `Ціна: ${v} 💰`,
+        sellDrop: (v) => `Продати за +${v} 💰`, soldDrop: (v) => `✅ Продано за +${v} 💰`,
+        nav: ['Ракета', 'Кейси', 'Апгрейд', 'Профіль', 'Налаштування', 'Про гру'],
+        audioTitle: '🔊 Звук і відгук', soundOn: '🔊 Звук: УВІМК', soundOff: '🔇 Звук: ВИМК', vibroOn: '📳 Вібро: УВІМК', vibroOff: '📴 Вібро: ВИМК',
+        dangerTitle: '⚠️ Дані', resetBtn: '🗑️ Скинути локальний прогрес', resetConfirm: 'Скинути весь локальний баланс та інвентар?', resetDone: 'Прогрес скинуто', howTitle: '📖 Як грати', howList: ['🚀 Ракета: запусти політ і натисни «Забрати», поки ракета не вибухнула.', '📦 Кейси: відкривай кейси з рулеткою або забирай безкоштовний щогодини.', '⚡ Апгрейд: обирай предмет і множник (до 10x) — зелена зона приносить перемогу.'],
+        aboutModalHead: (v) => `ℹ️ Про гру AgentDrop (v${v})`, projectsHead: '🎮 Проєкти AgentGame',
+        chBtn: '📢 Канал AgentGame', tapBtn: '🕵️ Гра AgentTap',
+        cases: { free: 'Бонусний', starter: 'Стартовий', cyber: 'Кібер-кейс', dragon: 'Драконячий' },
+        items: {
+          chip: 'Чіп новачка', key: 'Ключ доступу', visor: 'Кібер-візор', blade: 'Неон-клинок',
+          drone: 'Міні-дрон', reactor: 'Ядро плазми', dragon: 'Кібер-Дракон', crown: 'Корона Неону', singularity: 'Сингулярність'
+        }
+      },
+      en: {
+        betLbl: 'Coins (💰)', autoLbl: 'Auto Cashout (x)', livePlayers: '🟢 Live Players',
+        crashReady: 'Choose coins and launch the rocket', crashFlying: 'Rocket is climbing...',
+        crashCrashed: '💥 BOOM! Rocket exploded', crashGoBtn: '🚀 Launch Rocket',
+        crashTakeBtn: (v) => `💰 Cash Out ${v}`, crashTookBtn: (x) => `✅ Cashed ${x}x`,
+        inFlight: 'Flying...', minBet: 'Minimum is 10 💰', noCoins: 'Not enough coins!',
+        cashedToast: (v, x) => `💰 Cashed +${v} (${x}x)!`,
+        rescueBtn: '🎁 Rescue +1K', bonusBtn: '🎁 +1,500 💰',
+        rescueToast: '🎁 Rescue bonus: +1,000 💰!', bonusToast: '🎁 Hourly bonus: +1,500 💰!',
+        upgTitle: '⚡ Item Upgrade', upgInv: '🎒 Your Inventory for Upgrade',
+        upgBtn: '⚡ Upgrade', upgPick: 'Pick an item below', upgTarget: 'Target',
+        upgEmpty: 'Open cases to get items for upgrading',
+        upgWin: (n, v) => `⚡ SUCCESS! Got ${n} (${v} 💰)`, upgLose: '💥 Unlucky! Item burned',
+        invTitle: '🎒 Inventory', sellAll: 'Sell All', invEmpty: 'Inventory is empty — open the free case!',
+        sellOne: (v) => `Sell +${v}`, soldOne: (v) => `💰 Sold for +${v}`, soldAll: (v) => `💰 Sold all for +${v}`,
+        topTitle: '🏆 Leaderboard (Balance + Inventory)', youTag: ' (You)',
+        aboutTitle: 'ℹ️ About AgentDrop', aboutSub: (v) => `Version v${v} • Changelog & links`, openBtn: 'Open',
+        caseContents: 'Case Contents:', freeTxt: '🎁 Free', freeOpenBtn: '🎁 Open Free',
+        openFor: (p) => `Open for ${p} 💰`, openMore: (p) => `Open Again (${p} 💰)`,
+        inMin: (m) => `⏳ In ${m}m`, dropped: (n) => `Dropped: ${n}`, priceLbl: (v) => `Value: ${v} 💰`,
+        sellDrop: (v) => `Sell for +${v} 💰`, soldDrop: (v) => `✅ Sold for +${v} 💰`,
+        nav: ['Rocket', 'Cases', 'Upgrade', 'Profile', 'Settings', 'About'],
+        audioTitle: '🔊 Sound & Haptics', soundOn: '🔊 Sound: ON', soundOff: '🔇 Sound: OFF', vibroOn: '📳 Vibro: ON', vibroOff: '📴 Vibro: OFF',
+        dangerTitle: '⚠️ Data', resetBtn: '🗑️ Reset Local Progress', resetConfirm: 'Reset all local balance and inventory?', resetDone: 'Progress reset', howTitle: '📖 How to Play', howList: ['🚀 Rocket: launch the flight and Cash Out before it explodes.', '📦 Cases: spin cases or claim the free hourly bonus case.', '⚡ Upgrade: pick an item & multiplier (up to 10x) — green zone wins.'],
+        aboutModalHead: (v) => `ℹ️ About AgentDrop (v${v})`, projectsHead: '🎮 AgentGame Projects',
+        chBtn: '📢 AgentGame Channel', tapBtn: '🕵️ AgentTap Game',
+        cases: { free: 'Bonus', starter: 'Starter', cyber: 'Cyber Case', dragon: 'Dragon' },
+        items: {
+          chip: 'Rookie Chip', key: 'Access Key', visor: 'Cyber Visor', blade: 'Neon Blade',
+          drone: 'Mini Drone', reactor: 'Plasma Core', dragon: 'Cyber Dragon', crown: 'Neon Crown', singularity: 'Singularity'
+        }
+      }
+    };
+
+    function detectInitialLang() {
+      const saved = localStorage.getItem('nd_lang');
+      if (saved && I18N[saved]) return saved;
+      const code = ((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || 'ru').toLowerCase();
+      if (code.startsWith('uk')) return 'ua';
+      if (code.startsWith('ru')) return 'ru';
+      return 'en';
+    }
+    let currentLang = detectInitialLang();
+    function T() { return I18N[currentLang] || I18N.ru; }
+    function itemName(it) { return (T().items && T().items[it.id]) || it.name; }
+    function caseName(c) { return (T().cases && T().cases[c.id]) || c.name; }
+
+    function applyLanguage() {
+      const t = T();
+      document.getElementById('lblBet').textContent = t.betLbl;
+      document.getElementById('lblAutoCash').textContent = t.autoLbl;
+      document.getElementById('lblLivePlayers').textContent = t.livePlayers;
+      if (!crashRunning) {
+        document.getElementById('crashStatus').textContent = t.crashReady;
+        document.getElementById('crashActionBtn').textContent = t.crashGoBtn;
+      }
+      document.getElementById('lblUpgTitle').textContent = t.upgTitle;
+      document.getElementById('lblUpgInv').textContent = t.upgInv;
+      document.getElementById('doUpgradeBtn').textContent = t.upgBtn;
+      document.getElementById('lblInvTitle').textContent = t.invTitle;
+      document.getElementById('sellAllBtn').textContent = t.sellAll;
+      document.getElementById('lblTopTitle').textContent = t.topTitle;
+      document.getElementById('lblCaseContents').textContent = t.caseContents;
+      document.getElementById('navCrash').textContent = t.nav[0];
+      document.getElementById('navCases').textContent = t.nav[1];
+      document.getElementById('navUpgrade').textContent = t.nav[2];
+      document.getElementById('navInv').textContent = t.nav[3];
+      document.getElementById('navSettings').textContent = t.nav[4];
+      document.getElementById('navAbout').textContent = t.nav[5];
+      document.getElementById('lblAudioTitle').textContent = t.audioTitle;
+      document.getElementById('toggleSoundBtn').textContent = soundEnabled ? t.soundOn : t.soundOff;
+      document.getElementById('toggleVibroBtn').textContent = vibroEnabled ? t.vibroOn : t.vibroOff;
+      document.getElementById('lblDangerTitle').textContent = t.dangerTitle;
+      document.getElementById('resetProgressBtn').textContent = t.resetBtn;
+      renderAboutTab();
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        const active = btn.dataset.lang === currentLang;
+        btn.style.borderColor = active ? '#38bdf8' : 'rgba(255,255,255,0.12)';
+        btn.style.background = active ? 'rgba(56,189,248,0.22)' : 'rgba(255,255,255,0.06)';
+      });
+
+      updateTopbar();
+      renderFakeBets();
+      renderCases();
+      renderUpgradeTab();
+      renderProfileTab();
     }
 
     function isOwnerAdmin() {
@@ -812,9 +1066,12 @@
       localStorage.setItem('nd_freecase_ts', String(lastFreeCaseTs));
     }
 
-    // Audio
+    // Audio & Vibration settings
+    let soundEnabled = localStorage.getItem('nd_sound') !== '0';
+    let vibroEnabled = localStorage.getItem('nd_vibro') !== '0';
     let audioCtx = null;
     function playBeep(freq, dur = 0.06, type = 'sine', vol = 0.08) {
+      if (!soundEnabled) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -832,6 +1089,7 @@
     }
 
     function haptic(style = 'light') {
+      if (!vibroEnabled) return;
       try {
         if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(style);
       } catch {}
@@ -860,7 +1118,7 @@
       const rem = 3600000 - (Date.now() - lastBonusTs);
       if (rem <= 0 || balance < 50) {
         bonusBtn.disabled = false;
-        bonusBtn.textContent = balance < 50 ? '🎁 Спасение +1K' : '🎁 +1 500 💰';
+        bonusBtn.textContent = balance < 50 ? T().rescueBtn : T().bonusBtn;
       } else {
         bonusBtn.disabled = true;
         const m = Math.ceil(rem / 60000);
@@ -872,11 +1130,11 @@
       const rem = 3600000 - (Date.now() - lastBonusTs);
       if (balance < 50) {
         balance += 1000;
-        showToast('🎁 Спасательный бонус: +1 000 💰!');
+        showToast(T().rescueToast);
       } else if (rem <= 0) {
         balance += 1500;
         lastBonusTs = Date.now();
-        showToast('🎁 Ежечасный бонус: +1 500 💰!');
+        showToast(T().bonusToast);
       } else {
         return;
       }
@@ -896,6 +1154,7 @@
         if (btn.dataset.tab === 'cases') renderCases();
         if (btn.dataset.tab === 'upgrade') renderUpgradeTab();
         if (btn.dataset.tab === 'inv') renderProfileTab();
+        if (btn.dataset.tab === 'about') renderAboutTab();
       });
     });
 
@@ -952,7 +1211,7 @@
       el.innerHTML = fakeBets.map(b => {
         const right = b.won
           ? `<span style="color:#4ade80;font-weight:800;">+${fmt(b.bet * b.target)} (${b.target}x)</span>`
-          : crashRunning ? `<span style="color:#38bdf8;">В полёте...</span>` : `<span>${fmt(b.bet)} 💰</span>`;
+          : crashRunning ? `<span style="color:#38bdf8;">${T().inFlight}</span>` : `<span>${fmt(b.bet)} 💰</span>`;
         return `<div style="display:flex;justify-content:space-between;"><span>${b.name}</span>${right}</div>`;
       }).join('');
     }
@@ -1011,10 +1270,10 @@
       updateTopbar();
       playBeep(880, 0.14, 'triangle', 0.12);
       haptic('heavy');
-      showToast(`💰 Забрал +${fmt(win)} (${crashCurrent.toFixed(2)}x)!`);
+      showToast(T().cashedToast(fmt(win), crashCurrent.toFixed(2)));
       crashActionBtn.classList.remove('cashout');
       crashActionBtn.disabled = true;
-      crashActionBtn.textContent = `✅ Забрано ${crashCurrent.toFixed(2)}x`;
+      crashActionBtn.textContent = T().crashTookBtn(crashCurrent.toFixed(2));
     }
 
     crashActionBtn.addEventListener('click', () => {
@@ -1023,8 +1282,8 @@
         return;
       }
       const bet = Math.floor(parseFloat(crashBetInput.value) || 0);
-      if (bet < 10) return showToast('Минимальная ставка — 10 💰');
-      if (bet > balance) return showToast('Недостаточно монет!');
+      if (bet < 10) return showToast(T().minBet);
+      if (bet > balance) return showToast(T().noCoins);
 
       balance -= bet;
       crashBet = bet;
@@ -1041,7 +1300,7 @@
       haptic('medium');
 
       crashMultEl.style.color = '#38bdf8';
-      crashStatusEl.textContent = 'Ракета набирает высоту...';
+      crashStatusEl.textContent = T().crashFlying;
       crashActionBtn.classList.add('cashout');
       crashActionBtn.disabled = false;
 
@@ -1055,7 +1314,7 @@
           crashRunning = false;
           crashMultEl.textContent = `${crashTarget.toFixed(2)}x`;
           crashMultEl.style.color = '#ef4444';
-          crashStatusEl.textContent = '💥 КРАШ! Ракета взорвалась';
+          crashStatusEl.textContent = T().crashCrashed;
           drawCrashGraph(crashTarget, true);
           crashHistory.unshift(crashTarget);
           crashHistory = crashHistory.slice(0, 12);
@@ -1067,7 +1326,7 @@
           }
           crashActionBtn.classList.remove('cashout');
           crashActionBtn.disabled = false;
-          crashActionBtn.textContent = '🚀 Поставить и лететь';
+          crashActionBtn.textContent = T().crashGoBtn;
           return;
         }
 
@@ -1085,7 +1344,7 @@
           if (autoX >= 1.1 && crashCurrent >= autoX) {
             cashoutNow();
           } else {
-            crashActionBtn.textContent = `💰 Забрать ${fmt(crashBet * crashCurrent)}`;
+            crashActionBtn.textContent = T().crashTakeBtn(fmt(crashBet * crashCurrent));
           }
         }
         crashRaf = requestAnimationFrame(tick);
@@ -1100,12 +1359,12 @@
         let priceTxt = `${fmt(c.price)} 💰`;
         if (c.id === 'free') {
           const rem = c.cooldownMs - (Date.now() - lastFreeCaseTs);
-          priceTxt = rem <= 0 ? '🎁 Бесплатно' : `⏳ ${Math.ceil(rem / 60000)}м`;
+          priceTxt = rem <= 0 ? T().freeTxt : T().inMin(Math.ceil(rem / 60000));
         }
         return `
           <div class="case-card" data-case="${c.id}">
             <div class="case-icon">${c.icon}</div>
-            <div class="case-name">${c.name}</div>
+            <div class="case-name">${caseName(c)}</div>
             <div class="case-price">${priceTxt}</div>
           </div>
         `;
@@ -1132,17 +1391,17 @@
     function openCaseModal(caseId) {
       activeCase = CASES.find(c => c.id === caseId);
       if (!activeCase) return;
-      document.getElementById('caseModalTitle').textContent = `${activeCase.icon} ${activeCase.name}`;
+      document.getElementById('caseModalTitle').textContent = `${activeCase.icon} ${caseName(activeCase)}`;
       document.getElementById('caseResultBox').style.display = 'none';
 
       const spinBtn = document.getElementById('spinCaseBtn');
       if (activeCase.id === 'free') {
         const rem = activeCase.cooldownMs - (Date.now() - lastFreeCaseTs);
         spinBtn.disabled = rem > 0;
-        spinBtn.textContent = rem > 0 ? `⏳ Через ${Math.ceil(rem / 60000)}м` : '🎁 Открыть бесплатно';
+        spinBtn.textContent = rem > 0 ? T().inMin(Math.ceil(rem / 60000)) : T().freeOpenBtn;
       } else {
         spinBtn.disabled = balance < activeCase.price;
-        spinBtn.textContent = `Открыть за ${fmt(activeCase.price)} 💰`;
+        spinBtn.textContent = T().openFor(fmt(activeCase.price));
       }
 
       const totalW = activeCase.drops.reduce((s, d) => s + d.weight, 0);
@@ -1152,7 +1411,7 @@
         return `
           <div class="inv-card rar-${it.rarity}">
             <div style="font-size:24px;">${it.emoji}</div>
-            <div style="font-size:10px;font-weight:700;">${it.name}</div>
+            <div style="font-size:10px;font-weight:700;">${itemName(it)}</div>
             <div style="font-size:10px;color:#fde047;font-weight:800;">${fmt(it.value)} 💰</div>
             <div style="font-size:9.5px;color:#94a3b8;">${pct}%</div>
           </div>
@@ -1175,7 +1434,7 @@
       track.innerHTML = strip.map(it => `
         <div class="r-item rar-${it.rarity}">
           <div class="r-item-emoji">${it.emoji}</div>
-          <div class="r-item-name">${it.name}</div>
+          <div class="r-item-name">${itemName(it)}</div>
           <div class="r-item-val">${fmt(it.value)} 💰</div>
         </div>
       `).join('');
@@ -1193,7 +1452,7 @@
         if (Date.now() - lastFreeCaseTs < activeCase.cooldownMs) return;
         lastFreeCaseTs = Date.now();
       } else {
-        if (balance < activeCase.price) return showToast('Недостаточно монет!');
+        if (balance < activeCase.price) return showToast(T().noCoins);
         balance -= activeCase.price;
       }
 
@@ -1240,9 +1499,9 @@
         resBox.style.display = 'block';
         resBox.innerHTML = `
           <div style="font-size:34px;">${winItem.emoji}</div>
-          <div style="font-weight:900;font-size:14px;">Выпало: ${winItem.name}</div>
-          <div style="font-size:12px;color:#fde047;margin-bottom:8px;">Цена: ${fmt(winItem.value)} 💰</div>
-          <button class="mini-btn" id="quickSellDropBtn">Продать за +${fmt(winItem.value)} 💰</button>
+          <div style="font-weight:900;font-size:14px;">${T().dropped(itemName(winItem))}</div>
+          <div style="font-size:12px;color:#fde047;margin-bottom:8px;">${T().priceLbl(fmt(winItem.value))}</div>
+          <button class="mini-btn" id="quickSellDropBtn">${T().sellDrop(fmt(winItem.value))}</button>
         `;
         document.getElementById('quickSellDropBtn').addEventListener('click', () => {
           const idx = inventory.findIndex(x => x.uid === uid);
@@ -1251,7 +1510,7 @@
             balance += winItem.value;
             saveState();
             updateTopbar();
-            resBox.innerHTML = `<div style="color:#4ade80;font-weight:800;">✅ Продано за +${fmt(winItem.value)} 💰</div>`;
+            resBox.innerHTML = `<div style="color:#4ade80;font-weight:800;">${T().soldDrop(fmt(winItem.value))}</div>`;
           }
         });
 
@@ -1261,7 +1520,7 @@
           spinBtn.textContent = '⏳ Через 60м';
         } else {
           spinBtn.disabled = balance < activeCase.price;
-          spinBtn.textContent = `Открыть ещё (${fmt(activeCase.price)} 💰)`;
+          spinBtn.textContent = T().openMore(fmt(activeCase.price));
         }
       }, 3700);
     });
@@ -1344,8 +1603,8 @@
       }
 
       if (!selectedUpgUid) {
-        srcSlot.innerHTML = `<div style="font-size:11px;color:#94a3b8;">Выбери предмет ниже</div>`;
-        tgtSlot.innerHTML = `<div style="font-size:11px;color:#94a3b8;">Цель</div>`;
+        srcSlot.innerHTML = `<div style="font-size:11px;color:#94a3b8;">${T().upgPick}</div>`;
+        tgtSlot.innerHTML = `<div style="font-size:11px;color:#94a3b8;">${T().upgTarget}</div>`;
         pctEl.textContent = '0%';
         doBtn.disabled = true;
         drawUpgWheel(0, 0);
@@ -1357,8 +1616,8 @@
       const tgt = getTargetForUpgrade(src, selectedUpgMult);
       const chance = Math.min(82, Math.max(5, Number(((src.value / tgt.value) * 92).toFixed(1))));
 
-      srcSlot.innerHTML = `<div style="font-size:26px;">${src.emoji}</div><div style="font-size:11px;font-weight:800;">${src.name}</div><div style="font-size:10px;color:#fde047;">${fmt(src.value)} 💰</div>`;
-      tgtSlot.innerHTML = `<div style="font-size:26px;">${tgt.emoji}</div><div style="font-size:11px;font-weight:800;">${tgt.name}</div><div style="font-size:10px;color:#4ade80;">${fmt(tgt.value)} 💰</div>`;
+      srcSlot.innerHTML = `<div style="font-size:26px;">${src.emoji}</div><div style="font-size:11px;font-weight:800;">${itemName(src)}</div><div style="font-size:10px;color:#fde047;">${fmt(src.value)} 💰</div>`;
+      tgtSlot.innerHTML = `<div style="font-size:26px;">${tgt.emoji}</div><div style="font-size:11px;font-weight:800;">${itemName(tgt)}</div><div style="font-size:10px;color:#4ade80;">${fmt(tgt.value)} 💰</div>`;
       pctEl.textContent = `${chance}%`;
       doBtn.disabled = isUpgrading || src.id === tgt.id;
       drawUpgWheel(chance, upgArrowDeg);
@@ -1411,12 +1670,12 @@
             selectedUpgUid = uid;
             playBeep(840, 0.16, 'triangle', 0.12);
             haptic('heavy');
-            showToast(`⚡ УСПЕХ! Получен ${tgt.name} (${fmt(tgt.value)} 💰)`);
+            showToast(T().upgWin(itemName(tgt), fmt(tgt.value)));
           } else {
             selectedUpgUid = null;
             playBeep(170, 0.2, 'sawtooth', 0.1);
             haptic('heavy');
-            showToast('💥 Не повезло! Предмет сгорел');
+            showToast(T().upgLose);
           }
           saveState();
           renderUpgradeTab();
@@ -1438,7 +1697,7 @@
             <div class="inv-card rar-${it.rarity}" data-selluid="${entry.uid}">
               <div style="font-size:24px;">${it.emoji}</div>
               <div style="font-size:10px;font-weight:700;">${it.name}</div>
-              <div style="font-size:10px;color:#4ade80;font-weight:800;">Продать +${fmt(it.value)}</div>
+              <div style="font-size:10px;color:#4ade80;font-weight:800;">${T().sellOne(fmt(it.value))}</div>
             </div>
           `;
         }).join('');
@@ -1453,7 +1712,7 @@
             updateTopbar();
             renderProfileTab();
             playBeep(560, 0.08, 'sine', 0.08);
-            showToast(`💰 Продано за +${fmt(it.value)}`);
+            showToast(T().soldOne(fmt(it.value)));
           });
         });
       }
@@ -1465,7 +1724,7 @@
 
       document.getElementById('leaderboardList').innerHTML = all.map((p, i) => `
         <div class="lb-row ${p.me ? 'me' : ''}">
-          <span><strong>#${i + 1}</strong> ${p.name}${p.me ? ' (Вы)' : ''}</span>
+          <span><strong>#${i + 1}</strong> ${p.name}${p.me ? T().youTag : ''}</span>
           <span style="font-family:'JetBrains Mono',monospace;font-weight:800;color:#fde047;">${fmt(p.score)} 💰</span>
         </div>
       `).join('');
@@ -1480,7 +1739,7 @@
       updateTopbar();
       renderProfileTab();
       playBeep(720, 0.14, 'triangle', 0.1);
-      showToast(`💰 Продано всё за +${fmt(sum)}`);
+      showToast(T().soldAll(fmt(sum)));
     });
 
     // ================= ADMIN MENU (OWNER ONLY) =================
@@ -1661,8 +1920,101 @@
       adminModal.classList.remove('open');
     });
 
+    // ================= ABOUT TAB & SETTINGS =================
+    function renderAboutTab() {
+      const t = T();
+      const body = document.getElementById('aboutTabBody');
+      if (!body) return;
+      const headHtml = `
+        <div class="card" style="margin-bottom:0;">
+          <div style="font-weight:900;font-size:14px;color:#fff;">${t.aboutModalHead(APP_VERSION)}</div>
+          <div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">AgentGame • Telegram Mini App</div>
+        </div>
+      `;
+      const howHtml = `
+        <div class="card" style="margin-bottom:0;">
+          <div style="font-weight:900;color:#4ade80;margin-bottom:5px;">${t.howTitle}</div>
+          <div style="color:#cbd5e1;display:flex;flex-direction:column;gap:4px;">
+            ${t.howList.map(it => `<div>• ${it}</div>`).join('')}
+          </div>
+        </div>
+      `;
+      const logsHtml = CHANGELOG.map(entry => {
+        const verStr = entry.ver[currentLang] || entry.ver.ru;
+        const list = entry.items[currentLang] || entry.items.ru;
+        return `
+        <div class="card" style="margin-bottom:0;">
+          <div style="font-weight:900;color:#7dd3fc;margin-bottom:5px;">📜 ${verStr}</div>
+          <div style="color:#cbd5e1;display:flex;flex-direction:column;gap:4px;">
+            ${list.map(it => `<div>• ${it}</div>`).join('')}
+          </div>
+        </div>
+      `;}).join('');
+
+      const linksHtml = `
+        <div class="card" style="margin-bottom:0;">
+          <div style="font-weight:800;margin-bottom:6px;color:#fde047;">${t.projectsHead}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <button class="q-btn" id="aboutOpenChannelBtn" style="padding:8px;">${t.chBtn}</button>
+            <button class="q-btn" id="aboutOpenAgentTapBtn" style="padding:8px;">${t.tapBtn}</button>
+          </div>
+        </div>
+      `;
+      body.innerHTML = headHtml + howHtml + logsHtml + linksHtml;
+
+      document.getElementById('aboutOpenChannelBtn').addEventListener('click', () => {
+        const url = 'https://t.me/AgentTapChannel';
+        if (tg && typeof tg.openTelegramLink === 'function') tg.openTelegramLink(url);
+        else window.open(url, '_blank');
+      });
+      document.getElementById('aboutOpenAgentTapBtn').addEventListener('click', () => {
+        const url = 'https://t.me/AgentTap_bot';
+        if (tg && typeof tg.openTelegramLink === 'function') tg.openTelegramLink(url);
+        else window.open(url, '_blank');
+      });
+    }
+
+    document.getElementById('openAboutBrandBtn').addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelector('.nav-btn[data-tab="about"]').classList.add('active');
+      document.getElementById('tab-about').classList.add('active');
+      renderAboutTab();
+    });
+
+    document.getElementById('toggleSoundBtn').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem('nd_sound', soundEnabled ? '1' : '0');
+      applyLanguage();
+    });
+
+    document.getElementById('toggleVibroBtn').addEventListener('click', () => {
+      vibroEnabled = !vibroEnabled;
+      localStorage.setItem('nd_vibro', vibroEnabled ? '1' : '0');
+      applyLanguage();
+    });
+
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      if (!confirm(T().resetConfirm)) return;
+      balance = 2500;
+      inventory = [];
+      lastBonusTs = 0;
+      lastFreeCaseTs = 0;
+      saveState();
+      applyLanguage();
+      showToast(T().resetDone);
+    });
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentLang = btn.dataset.lang;
+        localStorage.setItem('nd_lang', currentLang);
+        applyLanguage();
+      });
+    });
+
     // Init
-    updateTopbar();
+    applyLanguage();
     renderCrashHistory();
     setupFakeBets();
     drawCrashGraph(1.00, false);
